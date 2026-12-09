@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Good Genes</title>
+<meta name="claude:search" content="A personal DNA traits dashboard with two tabs, Good Genes for positive inherited strengths and Fun Traits for harmless quirks like cilantro taste and earwax type. Visitors swipe through neon glowing cards on a black background and click one to flip it, revealing the gene, rsID and how common the trait is. Works like a deck of collectible trait cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: playful, glossy, a little night-club
+   IDEA a deck of collectible neon trait cards you flip to read the back
+   PICTURE the card carousel itself, under a glowing double-helix band
+   COLOUR pitch black, white ink, grey text; blue + teal for Good Genes, orange + magenta for Fun Traits
+   TYPE Inter Tight display + Inter text
+   LAYOUT laptop: title + badge over helix band, tabs, one row of swipeable cards; phone: same order, one card and a peek */
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--mute:#9a9ca5;--card:#0b0c10;--edge:rgba(255,255,255,.08)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{padding-top:clamp(28px,4vw,52px)}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px}
+h1{font:700 clamp(44px,7vw,80px)/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.035em;margin:0}
+.lede{color:var(--mute);margin:10px 0 0;max-width:46ch}
+.badge{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#c9cad1;border:1px solid var(--edge);background:#0d0e12;border-radius:999px;padding:7px 14px}
+.badge i{width:7px;height:7px;border-radius:50%;background:#19d3c0;box-shadow:0 0 8px #19d3c0;flex:none}
+.helix{position:relative;height:110px;margin-top:10px}
+.helix svg{position:absolute;inset:0;width:100%;height:100%}
+nav{display:flex;gap:8px;margin:6px 0 22px;flex-wrap:wrap}
+.tab{font:600 16px "Inter Tight",Inter,sans-serif;color:var(--mute);background:#0c0d11;border:1px solid var(--edge);border-radius:999px;padding:11px 20px;min-height:44px;cursor:pointer;transition:color .2s,border-color .2s,box-shadow .2s}
+.tab:hover{color:#fff}
+.tab:focus-visible,.nb:focus-visible,.card:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.tab[aria-selected=true]{color:#fff;border-color:var(--a1);box-shadow:0 0 18px -4px var(--a1),inset 0 0 12px -6px var(--a1)}
+.tab .n{color:var(--mute);font-weight:500;margin-left:6px}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.sec-head h2{font:600 clamp(24px,3vw,32px)/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0}
+.sec-head p{color:var(--mute);margin:4px 0 0;max-width:60ch}
+.ctrl{display:flex;gap:8px}
+.nb{width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:#0c0d11;color:#fff;font-size:18px;cursor:pointer}
+.nb:hover{border-color:var(--c2,var(--a1))}
+.deck{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px 4px 46px;scrollbar-width:thin;scrollbar-color:#2a2b31 transparent}
+.slot{flex:0 0 clamp(250px,26vw,290px);scroll-snap-align:start;perspective:1200px}
+.card{position:relative;display:block;width:100%;height:390px;border:0;padding:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:28px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--edge);padding:28px 26px;display:flex;flex-direction:column}
+.face::before{content:"";position:absolute;left:-60px;top:-60px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,var(--c1) 0%,transparent 70%);opacity:.45;transition:opacity .3s}
+.front::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-70px;height:170px;background:radial-gradient(60% 70% at 50% 100%,var(--c3) 0%,var(--c2) 35%,transparent 75%);filter:blur(10px);opacity:.85;transition:opacity .35s,transform .35s}
+.slot:hover .front::after,.card:focus-visible .front::after{opacity:1;transform:translateY(-14px) scaleY(1.15)}
+.slot:hover .face::before{opacity:.75}
+.slot:hover .face{box-shadow:0 18px 50px -20px var(--c2)}
+.face>*{position:relative;z-index:1}
+.ico{width:34px;height:34px;color:#e9eaee;margin-bottom:auto}
+.ico svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.face h3{font:500 25px/1.15 "Inter Tight",Inter,sans-serif;letter-spacing:-.015em;margin:0 0 10px;text-wrap:balance}
+.face p{color:var(--mute);font-size:14px;line-height:1.5;margin:0 0 16px}
+.res{display:inline-block;align-self:flex-start;font-size:13px;font-weight:500;padding:5px 12px;border-radius:999px;border:1px solid var(--c2);color:#fff;background:color-mix(in srgb,var(--c2) 22%,transparent);box-shadow:0 0 14px -4px var(--c2);margin-bottom:12px}
+.res.off{border-color:#3a3c44;background:#15161b;box-shadow:none;color:#c9cad1}
+.more{font-size:14px;color:#fff;text-decoration:underline;text-underline-offset:3px;margin-bottom:62px;display:inline-flex;gap:6px}
+.back{transform:rotateY(180deg);background:linear-gradient(180deg,#0c0d12,color-mix(in srgb,var(--c2) 22%,#07070a))}
+.back .k{font-size:13px;color:var(--mute)}
+.back .v{font:600 18px/1.3 "Inter Tight",Inter,sans-serif;margin:2px 0 12px;overflow-wrap:anywhere}
+.meter{height:6px;border-radius:6px;background:#1c1d23;margin:6px 0 12px;overflow:hidden}
+.meter b{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--c2),var(--c3));box-shadow:0 0 10px var(--c2)}
+.back .note{font-size:14px;color:#cfd0d6;margin:0}
+.back .foot{margin-top:auto;display:flex;justify-content:space-between;gap:10px;font-size:13px;flex-wrap:wrap}
+.back .foot .tap{margin-right:auto}
+.back a{color:#fff}
+.back .tap{color:var(--mute)}
+.blue{--c1:#3d7bff;--c2:#1f5cff;--c3:#9fd0ff}
+.teal{--c1:#16d6c2;--c2:#00b3a4;--c3:#a8fff1}
+.orange{--c1:#ff8a3d;--c2:#ff5a1f;--c3:#ffc27a}
+.magenta{--c1:#d13bff;--c2:#c400ff;--c3:#ff9cf5}
+.indigo{--c1:#6b6bff;--c2:#4d4dff;--c3:#c3c3ff}
+.aqua{--c1:#2ee6ff;--c2:#00c2e8;--c3:#b8f6ff}
+.rose{--c1:#ff4d7d;--c2:#ff1f5a;--c3:#ffb3c6}
+.amber{--c1:#ffc233;--c2:#ff9f00;--c3:#ffe3a3}
+.lime{--c1:#a8ff3e;--c2:#6fe000;--c3:#e2ffb8}
+.violet{--c1:#a46bff;--c2:#8a3dff;--c3:#dcc6ff}
+.gold{--c1:#ffe14d;--c2:#f5c400;--c3:#fff3b0}
+.group{margin-top:26px}
+.ghead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ghead h3{font:600 20px/1.2 "Inter Tight",Inter,sans-serif;margin:0;display:flex;align-items:center;gap:10px}
+.ghead h3::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c2);box-shadow:0 0 12px var(--c2)}
+.ghead .n{color:var(--mute);font-weight:500;font-size:15px}
+.group .deck{padding:18px 4px 34px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;padding:20px 0 40px;border-top:1px solid var(--edge)}
+.how div{padding-top:14px}
+.how h4{font:600 17px "Inter Tight",Inter,sans-serif;margin:0 0 4px}
+.how p{color:var(--mute);font-size:14px;margin:0}
+footer{color:#6f717a;font-size:13px;padding-bottom:36px}
+@media(max-width:600px){.slot{flex-basis:82%}.helix{height:84px}.ctrl{display:none}}
+@media(prefers-reduced-motion:reduce){.card,.front::after,.tab{transition:none}}
+</style>
+<script id="traits" type="application/json">
+{"cats":{"good":[["fitness","Fitness & Muscle","blue"],["food","Food & Metabolism","teal"],["mind","Mind & Personality","indigo"],["resilience","Resilience","aqua"],["health","Health & Longevity","lime"],["build","Body & Build","violet"],["more","More Good Genes","gold"]],"fun":[["taste","Taste & Smell","orange"],["body","Body Quirks","magenta"],["sleep","Sleep & Rhythm","rose"],["looks","Looks","amber"]]},"good":[{"id":"actn3","i":"bolt","t":"Sprint or stamina muscle","d":"Your fast-twitch fibers and the protein that powers them.","g":"ACTN3","rs":"rs1815739","f":"About 80% of people carry at least one power copy","p":80,"n":"Every version is a strength: one is common in sprinters, the other in endurance athletes.","cat":"fitness"},{"id":"cyp1a2","i":"cup","t":"Fast caffeine burner","d":"Espresso after dinner? Some livers clear caffeine extra quickly.","g":"CYP1A2","rs":"rs762551","f":"Roughly 40 to 50% of people","p":45,"n":"The fast version, CYP1A2*1F, breaks caffeine down quicker, especially in heavy coffee drinkers.","cat":"food"},{"id":"lct","i":"milk","t":"Lifelong dairy digester","d":"Ice cream at any age. The lactase switch that stays on after childhood.","g":"MCM6 / LCT","rs":"rs4988235","f":"About a third of adults worldwide","p":35,"n":"This variant spread with early dairy farming, one of the fastest known human adaptations.","cat":"food"},{"id":"kibra","i":"brain","t":"Memory booster","d":"A variant linked to better recall in word and episode memory tests.","g":"KIBRA (WWC1)","rs":"rs17070145","f":"About a third of gene copies carry the memory version","p":35,"n":"First reported in 2006 in a study of word-list recall. A small effect, but a fun one.","cat":"mind"},{"id":"oxtr","i":"heart","t":"Natural empath","d":"Linked to warmth, optimism and reading other people's feelings well.","g":"OXTR","rs":"rs53576","f":"About 40 to 50% of people of European descent","p":45,"n":"OXTR is the oxytocin receptor gene. One version scores a little higher on empathy in several studies.","cat":"mind"},{"id":"comt","i":"shield","t":"Warrior or worrier","d":"A dopamine gene with two flavors of strength: calm under pressure, or sharp focus.","g":"COMT","rs":"rs4680","f":"Both versions are common, near 50/50 in Europe","p":50,"n":"Val/Val is linked to stress resilience, Met/Met to memory and attention, and Val/Met sits in between.","cat":"resilience"},{"id":"foxo3","i":"heart","t":"Longevity gene","d":"FOXO3 is one of the best-known genes linked to living to a very old age.","g":"FOXO3","rs":"rs2802292","f":"The longevity version is more common in some long-lived populations","p":30,"n":"Two-copy carriers were about 1.5 to 2.7 times more likely to reach 100 in early studies. Still being replicated.","cat":"health"}],"fun":[{"id":"cilantro","i":"leaf","t":"Cilantro or soap?","d":"An odor receptor that picks up the soapy aldehydes in coriander leaves.","g":"OR6A2 / OR10A2","rs":"rs72921001","f":"About 4 to 21% taste soap, depending on ancestry","p":15,"n":"Found in a 2012 study of 25,000 people. Crushing the leaves breaks down the soapy compounds.","cat":"taste"},{"id":"coffee","i":"cup","t":"Coffee lover","d":"A variant near the caffeine genes linked to drinking a little more coffee each day.","g":"Near CYP1A1 / CYP1A2","rs":"rs2472297","f":"About a quarter of European gene copies carry the coffee version","p":25,"n":"Each copy adds about 0.2 cups a day on average, from a study of 8,000 coffee drinkers.","cat":"taste"},{"id":"sweet","i":"drop","t":"Sweet tooth","d":"A liver hormone gene that nudges how much people reach for candy.","g":"FGF21","rs":"rs838133","f":"The sweet version is common, roughly 1 in 3 gene copies","p":35,"n":"In a 2017 study of 6,500 people, each sweet copy raised the odds of loving candy by about 18%.","cat":"taste"},{"id":"earwax","i":"ear","t":"Wet or dry earwax","d":"Sticky or flaky? One letter decides, and it also affects underarm odor.","g":"ABCC11","rs":"rs17822931","f":"Dry type: up to 95% in East Asia, rare in Europe and Africa","p":30,"n":"One of the few traits where a single DNA letter flips the outcome so cleanly.","cat":"body"},{"id":"asparagus","i":"sprout","t":"Asparagus nose","d":"Can you smell that famous scent after eating asparagus? Many people can't.","g":"Near OR2M7","rs":"rs4481887","f":"About 40% of people can smell it","p":40,"n":"Everyone makes the odor. Whether you notice it is down to your nose, not your digestion.","cat":"taste"},{"id":"sneeze","i":"sun","t":"Sunlight sneezer","d":"Step into bright sun and achoo. The photic sneeze reflex.","g":"Near ZEB2","rs":"rs10427255","f":"About 18 to 35% of people","p":25,"n":"Probably crossed wires between the optic and trigeminal nerves. Aristotle wrote about it.","cat":"body"},{"id":"bitter","i":"drop","t":"Bitter taster","d":"Do broccoli and dark coffee taste extra bitter? Your tongue's PTC receptor decides.","g":"TAS2R38","rs":"rs713598","f":"About 70% can taste PTC","p":70,"n":"The PTC paper-strip test was a classroom staple. Some people taste nothing, others wince.","cat":"taste"},{"id":"clock","i":"owl","t":"Night owl","d":"Do your best ideas arrive after 10 pm? A clock-gene variant nudges some people later.","g":"CLOCK","rs":"rs1801260","f":"About 1 in 5 gene copies carry the owl version","p":22,"n":"The owl version is linked to later bedtimes. A gentle nudge, not destiny.","cat":"sleep"},{"id":"eyes","i":"eye","t":"Eye color switch","d":"A single switch near OCA2 that dims or boosts brown pigment in the iris.","g":"HERC2","rs":"rs12913832","f":"The blue-eye type is about 8 to 10% worldwide","p":10,"n":"Most blue-eyed people share this same switch, traced to one ancestor 6,000 to 10,000 years ago.","cat":"looks"}]}
+</script>
+<script id="baked" type="application/json">{"date":"December 2026","r":{"actn3":{"l":"Not in your file","on":0,"miss":1},"cyp1a2":{"l":"Not in your file","on":0,"miss":1},"lct":{"l":"Not one of your highlights","on":0,"rs":"rs4988235"},"kibra":{"l":"Not in your file","on":0,"miss":1},"oxtr":{"l":"Not in your file","on":0,"miss":1},"comt":{"l":"Not in your file","on":0,"miss":1},"foxo3":{"l":"Not in your file","on":0,"miss":1},"cilantro":{"l":"Not in your file","on":0,"miss":1},"coffee":{"l":"Not in your file","on":0,"miss":1},"sweet":{"l":"Not in your file","on":0,"miss":1},"earwax":{"l":"Dry, flaky earwax","on":1,"rs":"rs17822931"},"asparagus":{"l":"Not in your file","on":0,"miss":1},"sneeze":{"l":"Not in your file","on":0,"miss":1},"bitter":{"l":"Not in your file","on":0,"miss":1},"clock":{"l":"Not in your file","on":0,"miss":1},"eyes":{"l":"Brown eyes likely","on":1,"rs":"rs12913832"}},"x":{"good":[{"id":"x_rs1815739","rs":"rs1815739","t":"Mix of muscle types. Likely sprinter","d":"Mix of muscle types. Likely sprinter. About this SNP: This SNP, in the ACTN3 gene, encodes a premature stop codon in a muscle protein called alpha-actinin-3. The polymorphism alters position 577 of the alpha-actinin-3 protein. However in 2016 failed to replicate casting…","i":"bolt","cat":"fitness","mag":"2.1"},{"id":"x_rs2854464","rs":"rs2854464","t":"Higher muscle strength","d":"higher muscle strength","i":"bolt","cat":"fitness","mag":"2"},{"id":"x_rs9273363","rs":"rs9273363","t":"Much lower 0.15x risk of Type 1 Diabetes","d":"Much lower 0.15x risk of Type 1 Diabetes. About this SNP: This is one of the SNPs that 23andMe uses for Type 1 diabetes. According to 23andMe, this SNP changes your risk of Type 1 Diabetes. That is an autoimmune disease where your immune system attacks your own body's…","i":"spark","cat":"food","mag":"2.1"},{"id":"x_gs101","rs":"gs101","t":"Probably able to digest milk","d":"Probably able to digest milk","i":"milk","cat":"food","mag":"2"},{"id":"x_rs4988235","rs":"rs4988235","t":"Also known as \"C/T(-13910)\" or just 13910T,…","d":"My result: can digest milk. About this SNP: Also known as \"C/T(-13910)\" or just 13910T, and located in the MCM6 gene but with influence on the lactase LCT gene, rs4988235 is one of two SNPs that is associated with the primary haplotype associated with…","i":"milk","cat":"food","mag":"1.1"},{"id":"x_rs3758391","rs":"rs3758391","t":"Less mental decline with age","d":"Less mental decline with age. About this SNP: rs3758391, a SNP in the SIRT1 gene, has been reported to potentially have some role in either longevity, or with higher statistical significance, better cognitive function in older individuals. SIRT1 is thought to…","i":"spark","cat":"mind","mag":"2"},{"id":"x_rs909525","rs":"rs909525","t":"Probably MAOA 4 or 5 repeats: not Warrior Gene","d":"Probably MAOA 4 or 5 repeats: not Warrior Gene. About this SNP: This is the best proxy for the number of repeats of the MAOA warrior gene. In 105 samples (69 males, 36 females) from the Stanley foundation brain collection, it was always A in people with the 4 or 5 repeat…","i":"sun","cat":"resilience","mag":"1.2"},{"id":"x_rs1935949","rs":"rs1935949","t":"1.27X likelihood of 'exceptional longevity'","d":"1.27X likelihood of 'exceptional longevity'. About this SNP: rs1935949 is an intronic SNP in the FOXO3 gene. rs1935949 demonstrated a significant association with longevity but only among women (odds ratio 1.35, CI:1.15-1.57, adjusted p=0.0093)","i":"spark","cat":"health","mag":"2"},{"id":"x_rs180223","rs":"rs180223","t":"Reduced risk of autoimmune thyroid disease…","d":"reduced risk of autoimmune thyroid disease (0.14x). About this SNP: A 2015 research study titled \"Correlation between thyroglobulin gene polymorphisms and autoimmune thyroid disease\" focused on the Han Chinese population. A total of 270 patients with AITD and 135 healthy controls were…","i":"spark","cat":"health","mag":"2"},{"id":"x_rs1136410","rs":"rs1136410","t":"0.80x reduced risk for glioblastoma","d":"0.80x reduced risk for glioblastoma. About this SNP: rs1136410, also known as V762A, is a SNP in the PARP1 Poly(ADP-ribose) polymerase-1 gene.80, CI: 0.67-0.95). TT: odds ratio 1.11, CI: 1.01-1.23, p(heterogeneity) = 0.210), but a decreased risk of cancer (CT + CC vs.…","i":"spark","cat":"health","mag":"2"},{"id":"x_rs3736309","rs":"rs3736309","t":"0.44x decreased risk for chronic obstructive…","d":"0.44x decreased risk for chronic obstructive pulmonary lung disease. About this SNP: rs3736309 is a SNP in the aquaporin 5 ( AQP5) gene. Among other roles, the aquaporin proteins play a critical role in the maintenance of normal lung water homeostasis.44 (CI: 0.307-0.631)","i":"spark","cat":"health","mag":"2"},{"id":"x_rs3750817","rs":"rs3750817","t":"0.78x reduced risk for breast cancer","d":"0.78x reduced risk for breast cancer. About this SNP: rs3750817 is a SNP in the fibroblast growth factor receptor 2 FGFR2 gene.78. Common variation in the fibroblast growth factor receptor 2 gene is not associated with endometriosis risk","i":"spark","cat":"health","mag":"2"},{"id":"x_rs2811712","rs":"rs2811712","t":"1.5x less risk for physical impairment with age","d":"1.5x less risk for physical impairment with age. About this SNP: rs2811712 is a SNP associated with physical function in older individuals, and thus indirectly associated with longevity. Overall, severely limited physical function was present in 15.48 (CI: 1.17-1.88, p=0.001).…","i":"spark","cat":"health","mag":"2"},{"id":"x_rs1052576","rs":"rs1052576","t":"0.5x reduced risk of multiple myeloma,…","d":"0.5x reduced risk of multiple myeloma, general reduced risk of cancer. About this SNP: also known as Q221R rs1052576 is located on chromosome 1p36.21 in the coding region of CASP9. The CAG to CGG transition results in the allele Q221R. This SNP is associated with ADHD, general cancer risk, multiple…","i":"spark","cat":"health","mag":"1.7"},{"id":"x_rs9938025","rs":"rs9938025","t":"Lower odds of dry earwax in Europeans","d":"Lower odds of dry earwax in Europeans. About this SNP: 23andme reports that having two copies of an \"A\" at rs9938025 is associated with moderately lower odds of dry earwax and having two copies of a \"G\" is associated with moderately higher odds in their customers with…","i":"ear","cat":"health","mag":"2"},{"id":"x_rs11172113","rs":"rs11172113","t":"0.8x lower risk for migraines","d":"0.8x lower risk for migraines. About this SNP: rs11172113 is a SNP on ch 12q13.3 in the LRP1 gene. A large GWAS study of over 5,000 patients with migraines and a meta-analysis concluded that this SNP was one of three influencing the condition, albeit with only…","i":"spark","cat":"health","mag":"1.2"},{"id":"x_rs2167270","rs":"rs2167270","t":"0.79x reduced risk for colon cancer","d":"0.79x reduced risk for colon cancer. About this SNP: rs2167270 is a SNP in the leptin LEP gene.79 (CI: 0.64-0.98). Common variants in the 5' region of the leptin gene are associated with body mass index in men from the National Heart, Lung, and Blood Institute Family…","i":"spark","cat":"health","mag":"1"},{"id":"x_rs1343151","rs":"rs1343151","t":"0.8x lower risk for spondylitis","d":"0.8x lower risk for spondylitis. About this SNP: rs1343151 is one of several SNPs in the IL23R gene that has been shown in a large (over 1,000 Caucasian patients) study to be associated with ankylosing spondylitis. The odds ratio is 0.8 (p=1.0x10e-5).[, ] rs1343151…","i":"spark","cat":"health","mag":"1"},{"id":"x_rs419598","rs":"rs419598","t":"0.29x lower risk for periodontitis","d":"0.29x lower risk for periodontitis. About this SNP: May modulate other variations. Also known as the +2018T/C SNP.29x lower CP risk (p = 0.016). IL1B -511 allele heterozygotes have a 4 fold higher chance of surviving bacterial meningitis than (either) homozygote. SO…","i":"spark","cat":"health","mag":"1"},{"id":"x_rs1927911","rs":"rs1927911","t":"0.88x lower risk of nonfatal myocardial…","d":"0.88x lower risk of nonfatal myocardial infarction. About this SNP: 88, CI: 0.77 - 0.99) in 848 patients composed of both postmenopausal women and hypertensive men/women","i":"spark","cat":"health","mag":"1"},{"id":"x_rs2077119","rs":"rs2077119","t":"0.91x decreased risk for T2D","d":"0.91x decreased risk for T2D. About this SNP: rs2077119, also known as -469T/G, is a SNP in the alpha-2-HS-glycoprotein AHSG gene.91 (CI: 0.84-0.99, p=0.007)","i":"spark","cat":"health","mag":"1"},{"id":"x_rs767603","rs":"rs767603","t":"0.63x reduced risk for intracranial aneurysm","d":"0.63x reduced risk for intracranial aneurysm. About this SNP: 63 (CI: 0.45-0.89, p = 0.0076)","i":"spark","cat":"health","mag":"1"},{"id":"x_rs9536314","rs":"rs9536314","t":"1 copy of KL-VS haplotype; some reports link…","d":"1 copy of KL-VS haplotype; some reports link having one copy to increased longevity and/or executive function. About this SNP: rs9536314, also known as c.1062T>G, p.Phe352Val and F352V, represents a variant in the KL (Klotho) gene on chromosome 13. Together with rs9527025 (C370S), which it co-segregates with, a haplotype (\"KL-VS\") has been…","i":"spark","cat":"health","mag":"1.5"},{"id":"x_rs6048","rs":"rs6048","t":"Slightly lower risk (10-20%) of deep vein…","d":"slightly lower risk (10-20%) of deep vein thrombosis. About this SNP: Gene variants associated with deep vein thrombosis. Updated analysis of gene variants associated with deep vein thrombosis","i":"spark","cat":"health","mag":"1.2"},{"id":"x_rs2361502","rs":"rs2361502","t":"Possible higher levels of serum bilirubin and…","d":"Possible higher levels of serum bilirubin and lower risk for coronary artery disease. About this SNP: rs2361502 was found to be associated with serum bilirubin levels based on a study by the eMERGE network in which electronic medical records were searched to find clinical associations associated with selected SNPs","i":"spark","cat":"health","mag":"1.3"},{"id":"x_rs28647808","rs":"rs28647808","t":"Among diabetic patients, somewhat lower risk…","d":"among diabetic patients, somewhat lower risk for complications but also lower response to therapy. About this SNP: rs28647808, also known as Pro618Ala, is a SNP in the ADAMTS13 gene on chromosome 9, encoding a disintegrin and metalloprotease with thrombospondin type 1 repeats, member 13. Serum ADAMTS13 activity was significantly…","i":"spark","cat":"health","mag":"1.2"},{"id":"x_rs3732378","rs":"rs3732378","t":"Possible reduced risk of acute coronary events","d":"possible reduced risk of acute coronary events. About this SNP: rs3732378, also known as c.935C>T, p.Thr280M or T280M, represents a variant in the CX3CR1 gene on chromosome 3. This variant is typically co-inherited as a haplotype with neighbouring SNP, rs3732379 (Val249Ile). The…","i":"spark","cat":"health","mag":"1"},{"id":"x_rs12734338","rs":"rs12734338","t":"Gender=Female (if data is from a DNA chip)","d":"Gender=Female (if data is from a DNA chip)","i":"spark","cat":"build","mag":"1"},{"id":"x_rs13153971","rs":"rs13153971","t":"Lower 0.63x risk of Asthma","d":"Lower 0.63x risk of Asthma","i":"spark","cat":"more","mag":"1.9"},{"id":"x_rs189798","rs":"rs189798","t":"Decreased high myopia risk","d":"decreased high myopia risk","i":"spark","cat":"more","mag":"2"},{"id":"x_rs356168","rs":"rs356168","t":"Slight decrease in risk for Parkinson's disease","d":"slight decrease in risk for Parkinson's disease. About this SNP: rs356168 represents a common SNP in an untranslated region of the SNCA gene on chromosome 4","i":"spark","cat":"more","mag":"2"},{"id":"x_rs3843763","rs":"rs3843763","t":"Normal (higher) HDL 'Good' Cholesterol","d":"Normal (higher) HDL 'Good' Cholesterol","i":"spark","cat":"more","mag":"1.6"},{"id":"x_rs4149274","rs":"rs4149274","t":"Associated with higher HDL (good) cholesterol","d":"associated with higher HDL (good) cholesterol. About this SNP: 51mg/dl increase in HDL cholesterol (good cholesterol)","i":"spark","cat":"more","mag":"1.5"},{"id":"x_rs6976","rs":"rs6976","t":"No increased risk of osteoarthritis","d":"No increased risk of osteoarthritis. About this SNP: Research reported in the Lancet: \"identified five genome-wide significant loci (binomial test p&#8804;5&#183;0&#215;10&#8722;8) for association with osteoarthritis and three loci just below this threshold. The…","i":"spark","cat":"more","mag":"1"},{"id":"x_rs10784502","rs":"rs10784502","t":"Slightly higher intracranial volume","d":"Slightly higher intracranial volume. About this SNP: associated with intracranial volume (12q14.3; N = 15,782; P = 1.12&#215; 10&#8722;12) http://www.genomesunzipped.org/2012/04/another-iq-gene-new-methods-old-flaws. Intelligence","i":"sun","cat":"more","mag":"1"}],"fun":[{"id":"x_rs6591536","rs":"rs6591536","t":"Less able to detect β-ionone (floral) fragrance","d":"less able to detect β-ionone (floral) fragrance. About this SNP: rs6591536, also known as N183D or Asn183Asp, is a SNP in the olfactory receptor, family 5, subfamily A, member 1 OR5A1 gene. Individuals vary in their ability to smell various odors, largely due to variations in their…","i":"sprout","cat":"taste","mag":"1.5"},{"id":"x_rs2708377","rs":"rs2708377","t":"Less sensitive to bitter taste of Caffeine","d":"Less sensitive to bitter taste of Caffeine. About this SNP: [GWAS:Bitter taste perception]","i":"leaf","cat":"taste","mag":"1"},{"id":"x_rs3749977","rs":"rs3749977","t":"Olfactory receptor OR2J3 gene","d":"My result: common (highest ability to smell cut grass). About this SNP: rs3749977, also known as Arg226Gln, is a SNP in the olfactory receptor OR2J3 gene. The rarer allele is apparently always found with the rarer allele of rs28757581, according to. A study of 52 unrelated volunteers who…","i":"sprout","cat":"taste","mag":"1"},{"id":"x_rs6323","rs":"rs6323","t":"(R297R / Arg297Arg) is a SNP in the MAOA…","d":"My result: reduced MAOA activity. About this SNP: rs6323 (R297R / Arg297Arg) is a SNP in the MAOA (monoamine oxidase A) gene. Monoamine oxidase A degrades serotonin, dopamine, epinephrine, and norepinephrine. Subjects with major depressive disorder with the highest…","i":"spark","cat":"body","mag":"3"},{"id":"x_rs1061325","rs":"rs1061325","t":"One copy of 'hunter-gather' CLTCL1 gene…","d":"One copy of 'hunter-gather' CLTCL1 gene variant + one 'farmer' variant. About this SNP: Also known as M1316V or p.Met1316Val, rs1061325 represents a common variant in the clathrin heavy chain like 1 CLTCL1 gene on chromosome 22. A 2019 publication gathered a fair amount of attention in the popular press…","i":"spark","cat":"body","mag":"2"},{"id":"x_rs10995356","rs":"rs10995356","t":"Likely less reward dependent","d":"Likely less reward dependent","i":"spark","cat":"body","mag":"1.5"},{"id":"x_rs157582","rs":"rs157582","t":"Average memory performance","d":"Average memory performance","i":"brain","cat":"body","mag":"1.5"},{"id":"x_rs4630083","rs":"rs4630083","t":"Strongest association for ability to…","d":"My result: Musical aptitude. About this SNP: Strongest association for ability to discriminate sound patterns found in study of 767 Finnish individuals belonging in 76 families, involved in musical aptitude. PPLD 70% to trait Karma Music Test KMT. Long…","i":"spark","cat":"body","mag":"1"},{"id":"x_rs6439886","rs":"rs6439886","t":"Increased memory performance","d":"increased memory performance. About this SNP: Associated with episodic memory performance","i":"brain","cat":"body","mag":"1"},{"id":"x_rs1426654","rs":"rs1426654","t":"Probably light-skinned, European ancestry","d":"probably light-skinned, European ancestry. About this SNP: This SNP influences skin pigmentation. Prior to that, \"European ancestors\" were most likely relatively brown-skinned. Another study () has concluded that almost individuals carrying the A111T variant can trace…","i":"spark","cat":"looks","mag":"2.7"},{"id":"x_rs2272383","rs":"rs2272383","t":"TUB gene, was found in a study of 492…","d":"My result: higher body mass index. About this SNP: rs2272383, a SNP in the TUB gene, was found in a study of 492 unrelated type-2 diabetes patients to have a significant effect on body mass index and thus obesity (1.3 kg/m(2), p= 0.01).21 (&#226;&#8364;&#8220;0.28 to…","i":"spark","cat":"looks","mag":"1"},{"id":"x_rs2070776","rs":"rs2070776","t":"Likely slightly taller - carrier of one…","d":"Likely slightly taller - carrier of one allele for increased height","i":"spark","cat":"looks","mag":"2"},{"id":"x_rs12520016","rs":"rs12520016","t":"G allele associated with intermediate eye…","d":"G allele associated with intermediate eye color and decreased risk of melanoma. About this SNP: The 'G' allele is associated with a more \"intermediate\" (Green) eye color and lower risk of melanoma, compared to the 'T' allele","i":"eye","cat":"looks","mag":"1"},{"id":"x_rs7495174","rs":"rs7495174","t":"Blue/gray eyes more likely","d":"blue/gray eyes more likely. About this SNP: rs7495174 is located in intron 1 of the OCA2 gene. This SNP is 1 of 3 SNPs defining a haplotype that has been studied for association with eye color. The full details on the correspondence between the haplotype and…","i":"eye","cat":"looks","mag":"0"},{"id":"x_rs1805005","rs":"rs1805005","t":"MC1R gene associated with light blond hair…","d":"My result: common in clinvar. About this SNP: rs1805005, known as Val60Leu or V60L, is a SNP in the MC1R gene associated with light blond hair color in one study. See also OMIM 155555.0006","i":"spark","cat":"looks","mag":"0"}]}}</script>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Good Genes</h1>
+        <p class="lede" id="lede">The bright side of DNA: strengths people inherit and the delightfully odd quirks that come with them. Plus a few lucky health wins.</p>
+      </div>
+      <span class="badge" id="badge"><i></i>Trait explorer</span>
+    </div>
+    <div class="helix" aria-hidden="true"><svg id="hx"></svg></div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <nav role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" id="t-good" aria-controls="good" data-k="good" style="--a1:#2f8bff">Good Genes<span class="n" id="n-good"></span></button>
+      <button class="tab" role="tab" id="t-fun" aria-controls="fun" data-k="fun" style="--a1:#ff5aa8">Fun Traits<span class="n" id="n-fun"></span></button>
+    </nav>
+    <section id="good" role="tabpanel" aria-labelledby="t-good"></section>
+    <section id="fun" role="tabpanel" aria-labelledby="t-fun" hidden></section>
+
+    <div class="how">
+      <div><h4>Private by design</h4><p id="priv">No DNA data lives on this page. It holds trait descriptions only.</p></div>
+      <div><h4>Curated from SNPedia</h4><p id="cur">Each card is a hand-picked SNPedia entry with a positive or harmless meaning. Only good-news health findings are included, never negative ones.</p></div>
+      <div><h4>Flip the deck</h4><p>Strengths are in Good Genes, quirks in Fun Traits. Click a card to see the gene and rsID on the back.</p></div>
+    </div>
+  </div>
+</main>
+<footer class="band"><div class="wrap">Population figures are rough and vary by ancestry. Single variants nudge traits; they don't decide them. For fun, not health advice: lower-risk findings are small statistical nudges, not guarantees.</div></footer>
+
+<script>
+{
+const I={
+ bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+ cup:'<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3"/>',
+ milk:'<path d="M8 2h8M9 2v4l-3 4v12h12V10l-3-4V2"/><path d="M6 14h12"/>',
+ brain:'<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3 2 2 0 0 0 3-1V5a2 2 0 0 0-3-1z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3 2 2 0 0 1-3-1"/>',
+ heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+ shield:'<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/><path d="m9 12 2 2 4-4"/>',
+ leaf:'<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19 13 11"/>',
+ ear:'<path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-6 0"/><path d="M10 9a2 2 0 0 1 4 0c0 1.5-2 2-2 3"/>',
+ sprout:'<path d="M12 21V11"/><path d="M12 11c0-3-2-6-6-6 0 4 3 6 6 6zM12 13c0-3 2-5 6-5 0 3-2 5-6 5z"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9 14a3 3 0 0 0 3 3"/>',
+ owl:'<path d="M5 6l3 2h8l3-2v8a7 7 0 0 1-14 0z"/><circle cx="9.5" cy="12" r="1.8"/><circle cx="14.5" cy="12" r="1.8"/><path d="M11.5 15h1"/>',
+ eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><path d="m12 8 1.5 2.5L16 12l-2.5 1.5L12 16l-1.5-2.5L8 12l2.5-1.5z"/>'
+};
+const T=JSON.parse(document.getElementById('traits').textContent);
+const bakedEl=document.getElementById('baked');
+const B=bakedEl?JSON.parse(bakedEl.textContent):null; // {date, r:{id:{l,on,gt?,miss?}}}
+const R=B&&B.r;
+const SEC={good:{title:"Good Genes",sub:"Strengths and lucky health wins worth bragging about."},fun:{title:"Fun Traits",sub:"Harmless oddities that make great dinner-party trivia."}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function card(x){
+ const r=R&&R[x.id];
+ const pill=r&&r.l?`<span class="res${r.on?'':' off'}">${esc(r.l)}</span>`:'';
+ const front=`<div class="face front"><span class="ico"><svg viewBox="0 0 24 24">${I[x.i]||I.spark}</svg></span>${pill}<h3>${esc(x.t)}</h3><p>${esc(x.d)}</p><span class="more">Learn more <span aria-hidden="true">→</span></span></div>`;
+ const gt=r&&r.gt?`<span class="k">My genotype, SNPedia strand (private copy)</span><span class="v">${esc(r.gt)}</span>`:'';
+ return `<div class="slot ${x.c}"><button class="card" data-id="${x.id}" aria-label="${esc(x.t)}, flip for details">${front}
+ <div class="face back">${pill}
+  ${x.g?`<span class="k">Gene</span><span class="v">${esc(x.g)}</span>`:''}
+  <span class="k">${/^gs/i.test(x.rs)?'Genoset':'rsID'}</span><span class="v">${esc((r&&r.rs)||x.rs)}</span>${gt}
+  ${x.f?`<span class="k">How common</span><span class="v" style="font-size:15px;font-weight:500">${x.f}</span><div class="meter"><b style="width:${x.p}%"></b></div>`:''}
+  ${x.mag!=null?`<span class="k">Promethease magnitude</span><span class="v">${esc(x.mag)}</span>`:''}
+  <p class="note">${x.n?x.n:'From my Promethease report. The SNPedia page has the full story.'}</p>
+  <div class="foot"><span class="tap">Click to flip back</span><a href="https://www.snpedia.com/index.php/${encodeURIComponent(((r&&r.rs)||x.rs)[0].toUpperCase()+((r&&r.rs)||x.rs).slice(1))}" target="_blank" rel="noopener">SNPedia ↗</a>${/^rs\d+$/i.test((r&&r.rs)||x.rs)?`<a href="https://www.ncbi.nlm.nih.gov/snp/${encodeURIComponent(((r&&r.rs)||x.rs).toLowerCase())}" target="_blank" rel="noopener">dbSNP ↗</a>`:''}</div>
+ </div></button></div>`;
+}
+const X=(B&&B.x)||{good:[],fun:[]};
+// My own wording, set in the builder's "Edit the text" step.
+const TX=(B&&B.text)||{};
+for(const k in SEC){if(TX[k]&&TX[k].title)SEC[k].title=TX[k].title;if(TX[k]&&TX[k].sub!=null)SEC[k].sub=TX[k].sub}
+const CAP=20;
+for(const k in X)X[k].forEach(x=>{if(R)R[x.id]={l:x.l||'',on:1}});
+function render(){
+ for(const k in SEC){
+  const s=SEC[k],el=document.getElementById(k);
+  // Good Genes keeps only positive results; nothing negative is ever shown.
+  const cur=R?T[k].filter(x=>R[x.id]&&!R[x.id].miss&&(k!=='good'||R[x.id].on)):T[k];
+  const all=[...cur,...X[k]],cats=T.cats[k];let total=0;
+  const groups=cats.map(([id,name,col])=>{
+   const list=all.filter(x=>(x.cat||cats[0][0])===id).slice(0,CAP);total+=list.length;
+   if(!list.length)return '';
+   list.forEach(x=>x.c=col);
+   return `<div class="group ${col}"><div class="ghead"><h3>${esc(name)} <span class="n">${list.length}</span></h3><div class="ctrl"><button class="nb" data-d="-1" aria-label="Previous ${esc(name)} card">←</button><button class="nb" data-d="1" aria-label="Next ${esc(name)} card">→</button></div></div><div class="deck">${list.map(card).join('')}</div></div>`;
+  }).join('');
+  document.getElementById('n-'+k).textContent=total;
+  el.innerHTML=`<div class="sec-head"><div><h2>${esc(s.title)}</h2><p>${esc(s.sub)}</p></div></div>${groups}`;
+  const tb=document.getElementById('t-'+k);tb.firstChild.textContent=s.title;
+ }
+}
+if(B){
+ document.getElementById('lede').textContent='The bright side of my DNA: the strengths I inherited, a few lucky health wins, and the delightfully odd quirks that come with them.';
+ const bd=document.getElementById('badge');bd.lastChild.textContent='From my own DNA'+(B.date?', '+B.date:'');
+ if(TX.lede!=null)document.getElementById('lede').textContent=TX.lede;
+ if(TX.badge)bd.lastChild.textContent=TX.badge;
+ if(TX.h1)document.querySelector('h1').textContent=TX.h1;
+ document.getElementById('priv').textContent='Results were worked out once, offline, on my own computer. This page holds only the trait labels, never DNA data.';
+}
+
+document.addEventListener('click',e=>{
+ if(e.target.closest('a'))return;
+ const c=e.target.closest('.card');
+ if(c){c.classList.toggle('flip');return}
+ const n=e.target.closest('.nb');if(n)step(n.closest('.group'),+n.dataset.d);
+});
+function step(sec,d){
+ const dk=sec.querySelector('.deck'),w=dk.querySelector('.slot').offsetWidth+22;
+ dk.scrollBy({left:d*w,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+const tabs=[...document.querySelectorAll('.tab')];
+const hx=document.getElementById('hx');
+function show(k){
+ if(!SEC[k])k='good';
+ tabs.forEach(t=>{const on=t.dataset.k===k;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1});
+ for(const id in SEC)document.getElementById(id).hidden=id!==k;
+ hx.dataset.k=k;drawHx();
+}
+tabs.forEach(t=>t.addEventListener('click',()=>{const h=t.dataset.k==='good'?'good-genes':'fun-traits';try{history.replaceState(null,'','#'+h)}catch(_){}show(t.dataset.k)}));
+document.addEventListener('keydown',e=>{
+ if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+ if(e.target.closest('[role=tablist]')){const i=tabs.indexOf(e.target),nx=tabs[(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];nx.focus();nx.click();return}
+ const g=e.target.closest&&e.target.closest('.group')||document.querySelector('section[role=tabpanel]:not([hidden]) .group');if(g)step(g,e.key==='ArrowRight'?1:-1);
+});
+function drawHx(){
+ const W=hx.clientWidth,H=hx.clientHeight;if(!W)return;
+ const fun=hx.dataset.k==='fun',a=fun?'#ff6a2a':'#2f7bff',b=fun?'#d43bff':'#19d3c0';
+ const amp=H*.32,mid=H/2,per=Math.max(160,W/6),N=Math.ceil(W/4);
+ let p1='',p2='',rungs='';
+ for(let i=0;i<=N;i++){const x=i*W/N,ph=x/per*Math.PI*2;p1+=(i?'L':'M')+x.toFixed(1)+' '+(mid+Math.sin(ph)*amp).toFixed(1);p2+=(i?'L':'M')+x.toFixed(1)+' '+(mid-Math.sin(ph)*amp).toFixed(1)}
+ const gap=per/10;
+ for(let x=gap/2;x<W;x+=gap){const ph=x/per*Math.PI*2,y1=mid+Math.sin(ph)*amp,y2=mid-Math.sin(ph)*amp,o=(.25+.6*Math.abs(Math.cos(ph))).toFixed(2);rungs+=`<line x1="${x.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="url(#gr)" stroke-opacity="${o}" stroke-width="2" stroke-linecap="round"/>`}
+ hx.innerHTML=`<defs><linearGradient id="gs" x1="0" x2="1"><stop offset="0" stop-color="${a}" stop-opacity=".15"/><stop offset=".35" stop-color="${a}"/><stop offset=".75" stop-color="${b}"/><stop offset="1" stop-color="${b}" stop-opacity=".15"/></linearGradient><linearGradient id="gr" x1="0" x2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><filter id="gl" x="-5%" y="-50%" width="110%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+ <g>${rungs}</g><path d="${p1}" fill="none" stroke="url(#gs)" stroke-width="7" filter="url(#gl)" opacity=".8"/><path d="${p2}" fill="none" stroke="url(#gs)" stroke-width="7" filter="url(#gl)" opacity=".8"/><path d="${p1}" fill="none" stroke="url(#gs)" stroke-width="2.5"/><path d="${p2}" fill="none" stroke="url(#gs)" stroke-width="2.5"/>`;
+}
+const ro=new ResizeObserver(drawHx);ro.observe(hx);
+render();
+const fromHash=()=>show(location.hash==='#fun-traits'?'fun':'good');
+addEventListener('hashchange',fromHash);fromHash();
+}
+</script>
+</body>
+</html>
