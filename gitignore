@@ -1,0 +1,11 @@
+# Never commit DNA data. Only app.py, requirements.txt, .streamlit/ and good-genes.html belong here.
+*.csv
+*.tsv
+*.txt
+!requirements.txt
+*.gz
+*.zip
+*.json
+promethease*/
+private/
+review.csv
